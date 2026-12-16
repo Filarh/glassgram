@@ -341,9 +341,22 @@ impl App {
                 return;
             }
             let Some(s) = &self.video.open else { return };
-            let (peer, id) = (s.peer, s.id);
+            let (peer, id, stream) = (s.peer, s.id, s.stream.clone());
             if dark_button(ui, btn(1.0), "video-save", Icon::Download).on_hover_text(l!("Зберегти", "Save")).clicked() && !self.protected(peer, &[id]) {
                 self.send(Cmd::Download { peer, id });
+            }
+            if dark_button(ui, btn(2.0), "video-copy-stream", Icon::Copy)
+                .on_hover_text(l!("Копіювати URL потоку для VLC", "Copy stream URL for VLC"))
+                .clicked()
+            {
+                if let Some(url) = stream {
+                    if !self.protected(peer, &[id]) {
+                        self.ctx.copy_text(url.to_string_lossy().into_owned());
+                        self.toast = Some((l!("URL потоку скопійовано — вставте його у VLC", "Stream URL copied — paste it into VLC").into(), 0.0, true));
+                    }
+                } else {
+                    self.toast = Some((l!("Для цього відео немає активного потоку", "This video has no active stream").into(), 0.0, true));
+                }
             }
             let w = (screen.width() - 32.0).min(760.0);
             let bar = Rect::from_center_size(pos2(screen.center().x, screen.bottom() - 46.0), vec2(w, 52.0));
